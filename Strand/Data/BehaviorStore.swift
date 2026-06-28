@@ -51,6 +51,13 @@ final class BehaviorStore: ObservableObject {
     /// Notify on low strap battery (≤15%) and full charge (100%). Default ON (#368).
     @Published var batteryAlerts: Bool { didSet { d.set(batteryAlerts, forKey: K.batteryAlerts) } }
 
+    // MARK: Prometheus Pushgateway
+    @Published var prometheusPushEnabled: Bool { didSet { d.set(prometheusPushEnabled, forKey: K.prometheusEnabled) } }
+    @Published var prometheusPushUrl: String { didSet { d.set(prometheusPushUrl, forKey: K.prometheusUrl) } }
+    @Published var prometheusUsername: String { didSet { d.set(prometheusUsername, forKey: K.prometheusUsername) } }
+    @Published var prometheusPassword: String { didSet { d.set(prometheusPassword, forKey: K.prometheusPassword) } }
+    @Published var prometheusLabel: String { didSet { d.set(prometheusLabel, forKey: K.prometheusLabel) } }
+
     private let d = UserDefaults.standard
     private enum K {
         static let dtAction = "behavior.doubleTapAction"
@@ -73,6 +80,11 @@ final class BehaviorStore: ObservableObject {
         // preserved should a real light-sleep watcher ever land.
         static let illness = "behavior.illnessWatch"
         static let batteryAlerts = "behavior.batteryAlerts"
+        static let prometheusEnabled = "behavior.prometheusEnabled"
+        static let prometheusUrl = "behavior.prometheusUrl"
+        static let prometheusUsername = "behavior.prometheusUsername"
+        static let prometheusPassword = "behavior.prometheusPassword"
+        static let prometheusLabel = "behavior.prometheusLabel"
     }
 
     init() {
@@ -94,6 +106,11 @@ final class BehaviorStore: ObservableObject {
         smartAlarmWeekdays = Set((d.array(forKey: K.alarmWeekdays) as? [Int] ?? []).filter { (1...7).contains($0) })
         illnessWatch = d.object(forKey: K.illness) as? Bool ?? false
         batteryAlerts = d.object(forKey: K.batteryAlerts) as? Bool ?? true
+        prometheusPushEnabled = d.object(forKey: K.prometheusEnabled) as? Bool ?? false
+        prometheusPushUrl = d.string(forKey: K.prometheusUrl) ?? ""
+        prometheusUsername = d.string(forKey: K.prometheusUsername) ?? ""
+        prometheusPassword = d.string(forKey: K.prometheusPassword) ?? ""
+        prometheusLabel = d.string(forKey: K.prometheusLabel) ?? ""
     }
 
     // MARK: Charge baseline recalibration

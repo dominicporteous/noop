@@ -300,8 +300,48 @@ final class AppModel: ObservableObject {
         // yields to UI rendering instead of contending at the inherited user-initiated QoS. The reads are
         // already off the main actor (analyzeRecent — FIX 1), and at `.utility` the scheduler keeps the
         // main thread free for SwiftUI during the deep-history pass right after an import / first launch.
+        Task { [weak self] in
+            await self?.runPrometheusLoop()
+        }
         Task(priority: .utility) { [weak self] in
             guard let self else { return }
+>>>>>>>
+    private func runPrometheusLoop() async {
+        while !Task.isCancelled {
+            if behavior.prometheusPushEnabled, !behavior.prometheusPushUrl.isEmpty {
+                if let store = await repo.storeHandle() {
+                    let pusher = PrometheusPusher(store: store, deviceId: deviceId)
+                    await pusher.push(to: behavior.prometheusPushUrl)
+                }
+            }
+        // Once per hour
+        try? await Task.sleep(nanoseconds: 60 * 60 * 1_000_000_000)
+    }
+}
+
+private func runPrometheusLoop() async {
+    while !Task.isCancelled {
+        if behavior.prometheusPushEnabled, let url = URL(string: behavior.prometheusPushUrl), !behavior.prometheusPushUrl.isEmpty {
+            if let store = await repo.storeHandle() {
+                let pusher = PrometheusPusher(store: store, deviceId: deviceId)
+                await pusher.push(to: url.absoluteString,
+                                  username: behavior.prometheusUsername,
+                                  password: behavior.prometheusPassword,
+                                  prometheusLabel: behavior.prometheusLabel)
+            }
+        }
+        // Once per hour
+        try? await Task.sleep(nanoseconds: 60 * 60 * 1_000_000_000)
+    }
+}
+>>>>>>>
+
+    // FIX 2(b): the launch sequence runs at `.utility` so its heavy one-shot 4000-day heal/rescore
+    // yields to UI rendering instead of contending at the inherited user-initiated QoS. The reads are
+    // already off the main actor (analyzeRecent — FIX 1), and at `.utility` the scheduler keeps the
+    // main thread free for SwiftUI during the deep-history pass right after an import / first launch.
+    Task(priority: .utility) { [weak self] in
+        guard let self else { return }
             #if DEBUG
             // DEBUG-only: when launched with `--demo-seed`, populate a deterministic synthetic
             // dataset so an empty simulator/dev build can walk every screen (verification + marketing

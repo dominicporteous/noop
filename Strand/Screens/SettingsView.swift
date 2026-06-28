@@ -166,8 +166,46 @@ struct SettingsView: View {
                 testCentreCard.staggeredAppear(index: 7)
                 experimentalCard.staggeredAppear(index: 8)
                 backupCard.staggeredAppear(index: 9)
-                aboutCard.staggeredAppear(index: 10)
+                prometheusCard.staggeredAppear(index: 10)
+                aboutCard.staggeredAppear(index: 11)
             }
+>>>>>>>
+    // MARK: - Prometheus Pushgateway
+    private var prometheusCard: some View {
+        SettingsSection(
+            icon: "box.truck.badge.clock",
+            title: "Prometheus Pushgateway",
+            blurb: "Export your daily summary metrics to a Prometheus Pushgateway for monitoring."
+        ) {
+            VStack(alignment: .leading, spacing: 12) {
+                Toggle(isOn: $model.behavior.prometheusPushEnabled) {
+                    Text("Push metrics hourly")
+                        .font(StrandFont.subhead)
+                }
+                .toggleStyle(.switch)
+                .tint(StrandPalette.accent)
+                
+                TextField("Pushgateway URL", text: $model.behavior.prometheusPushUrl)
+                    .textFieldStyle(.roundedBorder)
+                    .autocapitalization(.none)
+                    .disableAutocorrection(true)
+                
+                TextField("Device label (optional)", text: $model.behavior.prometheusLabel)
+                    .textFieldStyle(.roundedBorder)
+                    .autocapitalization(.none)
+                    .disableAutocorrection(true)
+                
+                TextField("Username (optional)", text: $model.behavior.prometheusUsername)
+                    .textFieldStyle(.roundedBorder)
+                    .autocapitalization(.none)
+                    .disableAutocorrection(true)
+                
+                SecureField("Password (optional)", text: $model.behavior.prometheusPassword)
+                    .textFieldStyle(.roundedBorder)
+            }
+        }
+    }
+>>>>>>>
         }
         .alert(backupAlertTitle, isPresented: $showBackupAlert) {
             Button("OK", role: .cancel) { }
